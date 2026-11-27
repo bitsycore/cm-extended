@@ -10,6 +10,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VERSION: ''
+      AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+      AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
     steps:
       - uses: actions/checkout@v4
 
@@ -21,20 +25,38 @@ jobs:
 
       - name: Read version
         id: version
-        run: echo "version=$(python3 -c "import json; print(json.load(open('extension/manifest.json'))['version'])")" >> "$GITHUB_OUTPUT"
+        run: |
+          VERSION=$(python3 -c "import json; print(json.load(open('extension/manifest.json'))['version'])")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - name: Check tag matches manifest version
         run: test "${GITHUB_REF_NAME}" = "v${{ steps.version.outputs.version }}"
 
+      # Chrome: the .zip is what "Load unpacked" (once extracted) and the Chrome Web Store take.
+      # Firefox: the .xpi is the add-on file type (same content as the zip).
       - name: Package
-        run: cd extension && zip -r -X "../cm-extended-${{ steps.version.outputs.version }}.zip" .
+        run: |
+          cd extension && zip -r -X "../cm-extended-${VERSION}.zip" . && cd ..
+          cp "cm-extended-${VERSION}.zip" "cm-extended-${VERSION}-unsigned.xpi"
+
+      # Optional: with AMO API keys in the repo secrets, Mozilla signs the .xpi so that
+      # the regular Firefox installs it permanently.
+      - name: Sign for Firefox
+        if: env.AMO_JWT_ISSUER != ''
+        run: |
+          npx --yes web-ext sign --source-dir extension --channel unlisted \
+            --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET" --artifacts-dir signed
+          cp signed/*.xpi "cm-extended-${VERSION}.xpi"
 
       - uses: actions/upload-artifact@v4
         with:
           name: cm-extended-${{ steps.version.outputs.version }}
-          path: cm-extended-*.zip
+          path: |
+            cm-extended-*.zip
+            cm-extended-*.xpi
 
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" cm-extended-*.zip --title "${GITHUB_REF_NAME}" --generate-notes
+        run: gh release create "${GITHUB_REF_NAME}" cm-extended-*.zip cm-extended-*.xpi --title "${GITHUB_REF_NAME}" --generate-notes
