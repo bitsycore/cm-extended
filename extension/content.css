@@ -1,0 +1,55 @@
+/* CM-Extended - inline card thumbnails in list view.
+   Everything is scoped under html.cmx-img, so turning the option off restores the site as is. */
+
+html:not(.cmx-img) img.cmx-thumb {
+	display: none;
+}
+
+html.cmx-img img.cmx-thumb {
+	display: block;
+	height: var(--cmx-h, 64px);
+	width: auto;
+	aspect-ratio: 63 / 88;
+	border-radius: 3px;
+}
+
+/* Replace the camera icon by the thumbnail */
+html.cmx-img .thumbnail-icon:has(> img.cmx-thumb) {
+	display: inline-block;
+	width: auto !important;
+	height: auto !important;
+	padding: 2px 0;
+}
+
+html.cmx-img .thumbnail-icon:has(> img.cmx-thumb) > [class*="fonticon"] {
+	display: none;
+}
+
+/* Widen the preview column, in the rows and in the header so the columns stay aligned */
+html.cmx-img .col-icon:has(img.cmx-thumb),
+html.cmx-img .table:has(img.cmx-thumb) .table-header .col-icon:not(.small) {
+	width: calc(var(--cmx-h, 64px) * 0.716 + 10px) !important;
+	min-width: calc(var(--cmx-h, 64px) * 0.716 + 10px) !important;
+	max-width: none !important;
+	flex: 0 0 auto !important;
+}
+
+/* Keep name / rarity / number vertically centered in the taller row */
+html.cmx-img .row:has(> .col-icon img.cmx-thumb) > .col:not(.d-none) {
+	display: flex !important;
+	align-self: stretch !important;
+	align-items: center !important;
+}
+
+html.cmx-img .row:has(> .col-icon img.cmx-thumb) > .col:not(.d-none) > .row {
+	flex: 1 1 auto !important;
+	align-self: center !important;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+}
+
+/* Download button above the list */
+#cmx-download {
+	text-align: right;
+	margin-bottom: 8px;
+}

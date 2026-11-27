@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<style>
+		body { font: 13px system-ui, sans-serif; margin: 12px; width: 230px; }
+		h1 { font-size: 14px; margin: 0 0 10px; }
+		label { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+		input[type=range] { flex: 1; }
+		@media (prefers-color-scheme: dark) { body { background: #222; color: #eee; } }
+	</style>
+</head>
+<body>
+	<h1>CM-Extended</h1>
+	<label><input type="checkbox" id="showImages"> Card images in list view</label>
+	<label>Size <input type="range" id="imageHeight" min="40" max="160" step="4"> <span id="sizeLabel"></span></label>
+	<label><input type="checkbox" id="showDownload"> Download images (.zip) button</label>
+	<button id="grant" hidden>Allow access to card images (needed for the ZIP download)</button>
+	<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+[
+	{
+		"id": 1,
+		"priority": 1,
+		"condition": {
+			"urlFilter": "||product-images.s3.cardmarket.com/",
+			"resourceTypes": ["xmlhttprequest"]
+		},
+		"action": {
+			"type": "modifyHeaders",
+			"responseHeaders": [
+				{ "header": "access-control-allow-origin", "operation": "set", "value": "*" }
+			]
+		}
+	}
+]
